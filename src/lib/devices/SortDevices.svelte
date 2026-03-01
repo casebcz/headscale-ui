@@ -1,6 +1,13 @@
 <script lang="ts">
-	import { getDevices } from '$lib/common/apiFunctions.svelte';
-	import { deviceSortDirectionStore, deviceSortStore } from '$lib/common/stores.js';
+	import { filterDevices } from '$lib/common/searching.svelte';
+	import { sortDevices } from '$lib/common/sorting.svelte';
+	import { deviceSortDirectionStore, deviceSortStore, deviceStore } from '$lib/common/stores.js';
+	import { get } from 'svelte/store';
+
+	function applyLocalSorting() {
+		deviceStore.set(sortDevices(get(deviceStore)));
+		filterDevices();
+	}
 
 	function sortAction() {
 		if ($deviceSortDirectionStore == 'ascending') {
@@ -8,7 +15,7 @@
 		} else {
 			$deviceSortDirectionStore = 'ascending';
 		}
-		getDevices();
+		applyLocalSorting();
 	}
 </script>
 
@@ -34,8 +41,8 @@
 	</button>
 
 	<span class="btn-group">
-		<button class:btn-active="{$deviceSortStore == 'id'}" on:click="{() => {$deviceSortStore = 'id'; getDevices()}}" class="btn btn-xs">ID</button>
-		<button class:btn-active="{$deviceSortStore == 'givenName'}" on:click="{() => {$deviceSortStore = 'givenName'; getDevices()}}" class="btn btn-xs capitalize">Device Name</button>
-		<button class:btn-active="{$deviceSortStore == 'lastSeen'}" on:click="{() => {$deviceSortStore = 'lastSeen'; getDevices()}}" class="btn btn-xs capitalize">Last Seen</button>
+		<button class:btn-active="{$deviceSortStore == 'id'}" on:click="{() => {$deviceSortStore = 'id'; applyLocalSorting()}}" class="btn btn-xs">ID</button>
+		<button class:btn-active="{$deviceSortStore == 'givenName'}" on:click="{() => {$deviceSortStore = 'givenName'; applyLocalSorting()}}" class="btn btn-xs capitalize">Device Name</button>
+		<button class:btn-active="{$deviceSortStore == 'lastSeen'}" on:click="{() => {$deviceSortStore = 'lastSeen'; applyLocalSorting()}}" class="btn btn-xs capitalize">Last Seen</button>
 	</span>
 </span>

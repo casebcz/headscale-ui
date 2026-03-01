@@ -1,6 +1,13 @@
 <script lang="ts">
-	import { getUsers } from '$lib/common/apiFunctions.svelte';
-	import { sortDirectionStore, userSortStore } from '$lib/common/stores.js';
+	import { filterUsers } from '$lib/common/searching.svelte';
+	import { sortUsers } from '$lib/common/sorting.svelte';
+	import { sortDirectionStore, userSortStore, userStore } from '$lib/common/stores.js';
+	import { get } from 'svelte/store';
+
+	function applyLocalSorting() {
+		userStore.set(sortUsers(get(userStore)));
+		filterUsers();
+	}
 
 	function sortAction() {
 		if ($sortDirectionStore == 'ascending') {
@@ -8,7 +15,7 @@
 		} else {
 			$sortDirectionStore = 'ascending';
 		}
-		getUsers();
+		applyLocalSorting();
 	}
 </script>
 
@@ -34,8 +41,8 @@
 	</button>
 
 	<span class="btn-group">
-		<button class:btn-active="{$userSortStore == 'id'}" on:click="{() => {$userSortStore = 'id'; getUsers()}}" class="btn btn-xs">ID</button>
-		<button class:btn-active="{$userSortStore == 'name'}" on:click="{() => {$userSortStore = 'name'; getUsers()}}" class="btn btn-xs capitalize">User Name</button>
-		<button class:btn-active="{$userSortStore == 'createdAt'}" on:click="{() => {$userSortStore = 'createdAt'; getUsers()}}" class="btn btn-xs capitalize">Creation Date</button>
+		<button class:btn-active="{$userSortStore == 'id'}" on:click="{() => {$userSortStore = 'id'; applyLocalSorting()}}" class="btn btn-xs">ID</button>
+		<button class:btn-active="{$userSortStore == 'name'}" on:click="{() => {$userSortStore = 'name'; applyLocalSorting()}}" class="btn btn-xs capitalize">User Name</button>
+		<button class:btn-active="{$userSortStore == 'createdAt'}" on:click="{() => {$userSortStore = 'createdAt'; applyLocalSorting()}}" class="btn btn-xs capitalize">Creation Date</button>
 	</span>
 </span>
